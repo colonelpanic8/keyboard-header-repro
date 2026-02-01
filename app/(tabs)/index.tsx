@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { StyleSheet, TextInput, View, Text, ScrollView } from 'react-native';
 
 export default function TabOneScreen() {
   const [values, setValues] = useState({
@@ -9,6 +9,8 @@ export default function TabOneScreen() {
     field4: '',
     field5: '',
     field6: '',
+    field7: '',
+    field8: '',
   });
 
   const updateField = (field: string) => (text: string) => {
@@ -16,120 +18,68 @@ export default function TabOneScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    <ScrollView
+      style={styles.scrollView}
+      contentContainerStyle={styles.scrollContent}
+      keyboardShouldPersistTaps="handled"
     >
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text style={styles.title}>Keyboard + Header Issue</Text>
+      <Text style={styles.title}>Keyboard Covers Content Issue</Text>
 
-        <Text style={styles.description}>
-          On Android with edge-to-edge enabled, when focusing inputs at the bottom:
+      <Text style={styles.description}>
+        On Android with edge-to-edge enabled, when the keyboard opens:
+      </Text>
+      <Text style={styles.bullet}>• Content below the focused input is covered by keyboard</Text>
+      <Text style={styles.bullet}>• Cannot scroll to see the covered content</Text>
+      <Text style={styles.bullet}>• The ScrollView doesn't adjust its bounds</Text>
+
+      <Text style={styles.sectionTitle}>Steps to reproduce:</Text>
+      <Text style={styles.step}>1. Focus Field 4 or 5</Text>
+      <Text style={styles.step}>2. Try to scroll down to see Fields 7 and 8</Text>
+      <Text style={styles.step}>3. Notice you CANNOT scroll - keyboard covers them</Text>
+
+      {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
+        <View key={num} style={styles.field}>
+          <Text style={styles.label}>Field {num}</Text>
+          <TextInput
+            style={styles.input}
+            placeholder={num >= 6 ? `Field ${num} - THIS GETS COVERED BY KEYBOARD` : `Enter value for field ${num}...`}
+            value={values[`field${num}` as keyof typeof values]}
+            onChangeText={updateField(`field${num}`)}
+            placeholderTextColor={num >= 6 ? '#e74c3c' : '#999'}
+          />
+        </View>
+      ))}
+
+      <View style={styles.bottomContent}>
+        <Text style={styles.bottomText}>
+          ⬆️ YOU SHOULD BE ABLE TO SCROLL HERE WHEN KEYBOARD IS OPEN
         </Text>
-        <Text style={styles.bullet}>• The header moves up off screen</Text>
-        <Text style={styles.bullet}>• Content gets buried under the keyboard</Text>
-        <Text style={styles.bullet}>• ScrollView doesn't properly adjust</Text>
-
-        <Text style={styles.sectionTitle}>Try focusing the bottom inputs:</Text>
-
-        <View style={styles.field}>
-          <Text style={styles.label}>Field 1</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="This one is near the top..."
-            value={values.field1}
-            onChangeText={updateField('field1')}
-            placeholderTextColor="#999"
-          />
-        </View>
-
-        <View style={styles.field}>
-          <Text style={styles.label}>Field 2</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Getting lower..."
-            value={values.field2}
-            onChangeText={updateField('field2')}
-            placeholderTextColor="#999"
-          />
-        </View>
-
-        <View style={styles.field}>
-          <Text style={styles.label}>Field 3</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Middle of the form..."
-            value={values.field3}
-            onChangeText={updateField('field3')}
-            placeholderTextColor="#999"
-          />
-        </View>
-
-        <View style={styles.field}>
-          <Text style={styles.label}>Field 4</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Getting close to bottom..."
-            value={values.field4}
-            onChangeText={updateField('field4')}
-            placeholderTextColor="#999"
-          />
-        </View>
-
-        <View style={styles.field}>
-          <Text style={styles.label}>Field 5</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Almost at the bottom..."
-            value={values.field5}
-            onChangeText={updateField('field5')}
-            placeholderTextColor="#999"
-          />
-        </View>
-
-        <View style={styles.field}>
-          <Text style={styles.label}>Field 6 (Bottom)</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="TAP HERE - watch the header disappear!"
-            value={values.field6}
-            onChangeText={updateField('field6')}
-            placeholderTextColor="#999"
-          />
-        </View>
-
-        <Text style={styles.footer}>
-          ↑ Focus the input above and watch the header move off screen
+        <Text style={styles.bottomText}>
+          But with edge-to-edge + header, this content is unreachable!
         </Text>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  scrollView: {
     flex: 1,
     backgroundColor: '#fff',
   },
-  scrollView: {
-    flex: 1,
-  },
   scrollContent: {
     padding: 20,
-    paddingBottom: 40,
+    paddingBottom: 100,
   },
   title: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: 'bold',
     marginBottom: 16,
     textAlign: 'center',
+    color: '#e74c3c',
   },
   description: {
-    fontSize: 16,
+    fontSize: 15,
     color: '#666',
     marginBottom: 8,
   },
@@ -140,34 +90,48 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '600',
-    marginTop: 24,
-    marginBottom: 16,
+    marginTop: 20,
+    marginBottom: 8,
+  },
+  step: {
+    fontSize: 14,
+    color: '#333',
+    marginLeft: 16,
+    marginBottom: 4,
   },
   field: {
-    marginBottom: 20,
+    marginTop: 16,
   },
   label: {
     fontSize: 14,
     fontWeight: '500',
-    marginBottom: 8,
+    marginBottom: 6,
     color: '#333',
   },
   input: {
-    height: 50,
+    height: 48,
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 8,
-    paddingHorizontal: 16,
-    fontSize: 16,
+    paddingHorizontal: 14,
+    fontSize: 15,
     backgroundColor: '#fafafa',
   },
-  footer: {
+  bottomContent: {
+    marginTop: 30,
+    padding: 20,
+    backgroundColor: '#fee',
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: '#e74c3c',
+  },
+  bottomText: {
     textAlign: 'center',
     color: '#e74c3c',
     fontWeight: '600',
-    marginTop: 20,
     fontSize: 14,
+    marginBottom: 8,
   },
 });

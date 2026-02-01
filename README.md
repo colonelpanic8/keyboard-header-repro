@@ -1,14 +1,14 @@
-# Keyboard + Header Issue Reproduction
+# Edge-to-Edge Keyboard Issue Reproduction
 
-This repository demonstrates an issue where the navigation header moves up when the keyboard opens on Android with edge-to-edge mode enabled.
+This repository demonstrates an issue where ScrollView content becomes unreachable when the keyboard opens on Android with edge-to-edge mode enabled.
 
 ## The Issue
 
-On Android with edge-to-edge mode (which is enabled by default in Expo SDK 53+), when a keyboard opens:
+On Android with edge-to-edge mode (enabled by default in Expo SDK 53+), when a keyboard opens:
 
-1. **Expected behavior**: The screen content should adjust to make room for the keyboard, but the header should stay fixed at the top.
+1. **Expected behavior**: The ScrollView should shrink/adjust so all content remains scrollable above the keyboard.
 
-2. **Actual behavior**: The entire screen, including the navigation header, moves up and can disappear off the top of the screen.
+2. **Actual behavior**: The ScrollView does NOT adjust its bounds. Content at the bottom becomes covered by the keyboard and is unreachable - you cannot scroll to see it.
 
 This happens because edge-to-edge mode breaks the standard Android `windowSoftInputMode="adjustResize"` behavior.
 
@@ -16,33 +16,41 @@ This happens because edge-to-edge mode breaks the standard Android `windowSoftIn
 
 - Expo SDK 54
 - React Native 0.81.5
-- react-native-screens 4.16.0
 - Android with edge-to-edge enabled (default in SDK 53+)
 
 ## Steps to Reproduce
 
 1. Clone this repository
 2. Run `npm install`
-3. Run `npx expo run:android`
-4. Tap on the text input at the bottom of Tab One
-5. Observe how the header moves up when the keyboard appears
+3. Run `npx expo prebuild --platform android`
+4. Run `npx expo run:android`
+5. On either tab, focus Field 4 or 5
+6. Try to scroll down to see Fields 7 and 8
+7. **Notice you CANNOT scroll** - the keyboard covers the bottom content
 
-## Video/Screenshots
+## Key Finding
 
-[Add screenshots or video here]
+The issue occurs **with or without** the navigation header. Both tabs in this repro demonstrate the same problem:
+- Tab One: Has navigation header
+- Tab Two: No header (headerShown: false)
+
+Both tabs have the same scrolling issue, proving this is an **edge-to-edge keyboard handling issue**, not a header-specific issue.
 
 ## Related Issues
 
-- https://github.com/expo/expo/issues/36685
-- https://github.com/react-navigation/react-navigation/issues/11479
-- https://github.com/react-native-community/discussions-and-proposals/discussions/827
+- https://github.com/expo/expo/issues/36685 - Edge-to-edge keyboard handling
+- https://github.com/react-native-community/discussions-and-proposals/discussions/827 - Android 15 edge-to-edge enforcement
+- https://github.com/facebook/react-native/issues/53851 - Keyboard cutoff in edge-to-edge mode
 
-## Workarounds Attempted
+## Attempted Workarounds
 
-1. **KeyboardAvoidingView with different behaviors** - Does not prevent header from moving
-2. **react-native-keyboard-controller** - Does not prevent header from moving
-3. **Disabling the header** - Works, but loses navigation header functionality
+1. **KeyboardAvoidingView** - Does not fully solve the issue
+2. **react-native-keyboard-controller** - Recommended solution but complex setup
+3. **Disabling edge-to-edge** - Works but loses modern Android UI
 
 ## Expected Fix
 
-The navigation header should be excluded from keyboard avoidance calculations and remain fixed at the top of the screen.
+When edge-to-edge is enabled, the system should still properly communicate keyboard insets to React Native so that:
+- ScrollView bounds adjust when keyboard appears
+- All content remains scrollable/reachable
+- `windowSoftInputMode="adjustResize"` behavior is preserved or emulated
